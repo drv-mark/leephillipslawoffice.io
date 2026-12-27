@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Website Admin Portal</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin.js?v=2" defer></script>
+  <script src="supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="admin-body">
+  <main>
+    <section class="login-panel" id="login-panel">
+      <div class="login-card">
+        <p class="eyebrow">SECURE WEBSITE ACCESS</p>
+        <h1>Admin portal</h1>
+        <p>Sign in to review website activity and edit local content.</p>
+        <form id="login-form">
+          <label for="admin-email">Email</label>
+          <input id="admin-email" type="email" autocomplete="username" required>
+          <label for="admin-password">Password</label>
+          <input id="admin-password" type="password" autocomplete="current-password" required>
+          <button class="button button-dark" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          <p id="login-error" class="login-error" role="alert"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="dashboard" id="dashboard" hidden>
+      <aside class="admin-sidebar">
+        <a class="wordmark" href="index.html" aria-label="View website">
+          <span class="mark" aria-hidden="true">DR</span>
+          <span class="wordmark-copy"><strong>THE LAW OFFICE OF</strong><small>DENNIS R. VETRANO JR., LLC</small></span>
+        </a>
+        <nav class="admin-nav" aria-label="Admin navigation">
+          <button class="admin-nav-button active" data-view="overview">Overview</button>
+          <button class="admin-nav-button" data-view="content">Site content</button>
+          <button class="admin-nav-button" data-view="analytics">Analytics</button>
+          <button class="admin-nav-button" data-view="inquiries">Inquiries</button>
+          <button class="admin-nav-button" data-view="settings">Settings</button>
+        </nav>
+        <button class="admin-logout" id="admin-logout" type="button">Sign out</button>
+      </aside>
+
+      <div class="admin-main">
+        <header class="admin-header">
+          <div>
+            <p class="eyebrow">ADMIN DASHBOARD</p>
+            <h2 id="admin-title">Overview</h2>
+          </div>
+          <a class="button button-dark" href="index.html" target="_blank" rel="noopener">View website <span aria-hidden="true">↗</span></a>
+        </header>
+
+        <section class="admin-view" id="overview-view">
+          <div class="metric-grid">
+            <article class="metric-card"><span>Total views</span><strong id="total-views">0</strong></article>
+            <article class="metric-card"><span>Today's views</span><strong id="today-views">0</strong></article>
+            <article class="metric-card"><span>Inquiries</span><strong id="inquiry-count">0</strong></article>
+            <article class="metric-card"><span>WhatsApp opens</span><strong id="whatsapp-count">0</strong></article>
+          </div>
+          <article class="chart-card">
+            <div class="chart-heading"><h3>Website views</h3><span>Last 7 days</span></div>
+            <div class="bar-chart" id="views-chart"></div>
+          </article>
+        </section>
+
+        <section class="admin-view" id="content-view" hidden>
+          <article class="editor-card">
+            <h3>Edit website text</h3>
+            <p>Changes are saved to this browser and previewed on the local website.</p>
+            <label for="hero-title">Hero heading</label>
+            <textarea id="hero-title" rows="2"></textarea>
+            <label for="hero-intro">Hero introduction</label>
+            <textarea id="hero-intro" rows="4"></textarea>
+            <label for="phone-number">Phone number</label>
+            <input id="phone-number" type="tel">
+            <button class="button button-dark" id="save-content" type="button">Save changes <span aria-hidden="true">→</span></button>
+            <p id="save-status" class="save-status" role="status"></p>
+          </article>
+        </section>
+
+        <section class="admin-view" id="inquiries-view" hidden>
+          <article class="editor-card">
+            <div class="chart-heading"><h3>Recent inquiries</h3><button id="clear-inquiries" class="text-button" type="button">Clear log</button></div>
+            <div class="inquiry-list" id="inquiry-list">
+              <p class="empty-state">No inquiries recorded yet.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="admin-view" id="analytics-view" hidden>
+          <div class="metric-grid">
+            <article class="metric-card"><span>Direct traffic</span><strong id="direct-count">0</strong></article>
+            <article class="metric-card"><span>Referral traffic</span><strong id="referral-count">0</strong></article>
+            <article class="metric-card"><span>WhatsApp clicks</span><strong id="analytics-whatsapp">0</strong></article>
+            <article class="metric-card"><span>Email clicks</span><strong id="email-count">0</strong></article>
+          </div>
+          <article class="chart-card"><div class="chart-heading"><h3>Traffic sources</h3><span>Current browser</span></div><div id="source-list" class="source-list"></div></article>
+        </section>
+
+        <section class="admin-view" id="settings-view" hidden>
+          <div class="settings-grid">
+            <article class="editor-card">
+              <h3>Security</h3>
+              <p>Change the local admin password.</p>
+              <label for="current-password">Current password</label><input id="current-password" type="password">
+              <label for="new-password">New password</label><input id="new-password" type="password">
+              <button class="button button-dark" id="change-password" type="button">Change password <span aria-hidden="true">→</span></button>
+              <p id="password-status" class="save-status" role="status"></p>
+            </article>
+            <article class="editor-card">
+              <h3>Content & backup</h3>
+              <p>Export or restore dashboard data for this browser.</p>
+              <button class="button button-dark" id="export-data" type="button">Export backup <span aria-hidden="true">↓</span></button>
+              <label class="file-button" for="import-data">Import backup</label><input id="import-data" type="file" accept="application/json" hidden>
+              <button class="button button-dark" id="reset-data" type="button">Reset analytics <span aria-hidden="true">↻</span></button>
+              <p id="backup-status" class="save-status" role="status"></p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
